@@ -1,0 +1,241 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared validation primitives (zero DB reads — Denial-of-Wallet safe)
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 8 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidReferenceId(ref) {
+      return ref is string &&
+        ref.size() >= 8 &&
+        ref.size() <= 40 &&
+        ref.matches('^VS-[0-9]{8}-[A-Z0-9]{4,8}$');
+    }
+
+    function isValidName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 100;
+    }
+
+    function isValidIndianPhone(phone) {
+      return phone is string &&
+        phone.size() >= 10 &&
+        phone.size() <= 16 &&
+        phone.matches('^(\\+91)?[6-9][0-9]{9}$');
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 160 &&
+        email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidSource(source) {
+      return source is string && source.size() >= 2 && source.size() <= 80;
+    }
+
+    function isValidDateString(d) {
+      return d is string &&
+        d.size() == 10 &&
+        d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidProjectType(val) {
+      return val is string && val in [
+        'Residential',
+        'Commercial',
+        'Renovation',
+        'Architecture',
+        'Modular Kitchen',
+        'Other'
+      ];
+    }
+
+    function isValidBudget(val) {
+      return val is string && val in [
+        'Under ₹5 Lakhs',
+        '₹5–10 Lakhs',
+        '₹10–20 Lakhs',
+        '₹20–40 Lakhs',
+        '₹40 Lakhs+',
+        'Discuss Personally'
+      ];
+    }
+
+    function isValidPreferredTime(val) {
+      return val is string && val in [
+        'Morning (10:00 AM – 12:30 PM)',
+        'Afternoon (1:00 PM – 4:00 PM)',
+        'Evening (4:30 PM – 7:00 PM)',
+        'Flexible'
+      ];
+    }
+
+    function isValidConsultationRequest(data) {
+      return data.keys().hasAll([
+          'referenceId',
+          'name',
+          'phone',
+          'email',
+          'projectType',
+          'propertyType',
+          'location',
+          'budget',
+          'preferredDate',
+          'preferredTime',
+          'description',
+          'source',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceId',
+          'name',
+          'phone',
+          'email',
+          'projectType',
+          'propertyType',
+          'location',
+          'budget',
+          'preferredDate',
+          'preferredTime',
+          'description',
+          'source',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidReferenceId(data.referenceId) &&
+        isValidName(data.name) &&
+        isValidIndianPhone(data.phone) &&
+        isValidEmail(data.email) &&
+        isValidProjectType(data.projectType) &&
+        data.propertyType is string && data.propertyType.size() >= 2 && data.propertyType.size() <= 80 &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 160 &&
+        isValidBudget(data.budget) &&
+        isValidDateString(data.preferredDate) &&
+        isValidPreferredTime(data.preferredTime) &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+        isValidSource(data.source) &&
+        data.status == 'requested' &&
+        data.createdAt == request.time;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'referenceId',
+          'name',
+          'email',
+          'phone',
+          'subject',
+          'message',
+          'source',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceId',
+          'name',
+          'email',
+          'phone',
+          'subject',
+          'message',
+          'source',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidReferenceId(data.referenceId) &&
+        isValidName(data.name) &&
+        isValidEmail(data.email) &&
+        isValidIndianPhone(data.phone) &&
+        data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 140 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+        isValidSource(data.source) &&
+        data.status == 'received' &&
+        data.createdAt == request.time;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'referenceId',
+          'enquiryCategory',
+          'name',
+          'phone',
+          'email',
+          'description',
+          'source',
+          'status',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'referenceId',
+          'enquiryCategory',
+          'name',
+          'phone',
+          'email',
+          'projectType',
+          'propertyType',
+          'location',
+          'budget',
+          'preferredDate',
+          'preferredTime',
+          'description',
+          'source',
+          'status',
+          'createdAt'
+        ]) &&
+        isValidReferenceId(data.referenceId) &&
+        data.enquiryCategory in ['consultation', 'contact'] &&
+        isValidName(data.name) &&
+        isValidIndianPhone(data.phone) &&
+        isValidEmail(data.email) &&
+        (!('projectType' in data) || (data.projectType is string && data.projectType.size() <= 60)) &&
+        (!('propertyType' in data) || (data.propertyType is string && data.propertyType.size() <= 80)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 160)) &&
+        (!('budget' in data) || (data.budget is string && data.budget.size() <= 60)) &&
+        (!('preferredDate' in data) || (data.preferredDate is string && data.preferredDate.size() <= 10)) &&
+        (!('preferredTime' in data) || (data.preferredTime is string && data.preferredTime.size() <= 60)) &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2000 &&
+        isValidSource(data.source) &&
+        ((data.enquiryCategory == 'consultation' && data.status == 'requested') ||
+          (data.enquiryCategory == 'contact' && data.status == 'received')) &&
+        data.createdAt == request.time;
+    }
+
+    // Write-only consultation requests — strictly no public reads, updates, or deletes
+    match /consultationRequests/{requestId} {
+      allow get, list, update, delete: if false;
+      allow create: if isValidId(requestId) &&
+        incoming().referenceId == requestId &&
+        isValidConsultationRequest(incoming());
+    }
+
+    // Write-only general contact messages — strictly no public reads, updates, or deletes
+    match /contactMessages/{messageId} {
+      allow get, list, update, delete: if false;
+      allow create: if isValidId(messageId) &&
+        incoming().referenceId == messageId &&
+        isValidContactMessage(incoming());
+    }
+
+    // Write-only unified enquiries master log — strictly no public reads, updates, or deletes
+    match /enquiries/{enquiryId} {
+      allow get, list, update, delete: if false;
+      allow create: if isValidId(enquiryId) &&
+        incoming().referenceId == enquiryId &&
+        isValidEnquiry(incoming());
+    }
+  }
+}

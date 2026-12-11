@@ -1,0 +1,6 @@
+{
+  "name": "VastuScape Studio — Architecture & Interior Design",
+  "description": "Luxury contemporary architecture and interior design studio crafting thoughtful residential spaces, modular kitchens, living rooms, bedrooms, and commercial interiors across Delhi NCR.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

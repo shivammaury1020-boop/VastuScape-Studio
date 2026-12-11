@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "ConsultationRequest": {
+      "title": "Consultation Request",
+      "description": "A prospective client consultation request submitted through VastuScape Studio.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^VS-[0-9]{8}-[A-Z0-9]{4,8}$",
+          "description": "Unique human-readable enquiry reference code."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Client full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^(\\+91)?[6-9][0-9]{9}$",
+          "description": "Normalized Indian phone number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Client email address."
+        },
+        "projectType": {
+          "type": "string",
+          "enum": [
+            "Residential",
+            "Commercial",
+            "Renovation",
+            "Architecture",
+            "Modular Kitchen",
+            "Other"
+          ],
+          "description": "Type of interior or architectural project."
+        },
+        "propertyType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Property classification (e.g., Apartment, Independent Villa, Office, Retail)."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Property city or locality."
+        },
+        "budget": {
+          "type": "string",
+          "enum": [
+            "Under ₹5 Lakhs",
+            "₹5–10 Lakhs",
+            "₹10–20 Lakhs",
+            "₹20–40 Lakhs",
+            "₹40 Lakhs+",
+            "Discuss Personally"
+          ],
+          "description": "Approximate budget range."
+        },
+        "preferredDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Preferred consultation date (YYYY-MM-DD)."
+        },
+        "preferredTime": {
+          "type": "string",
+          "enum": [
+            "Morning (10:00 AM – 12:30 PM)",
+            "Afternoon (1:00 PM – 4:00 PM)",
+            "Evening (4:30 PM – 7:00 PM)",
+            "Flexible"
+          ],
+          "description": "Preferred time window for consultation call or visit."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Brief description of the space, scope, and goals."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Page or flow origin of the enquiry."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested"],
+          "description": "Initial request status; never auto-confirmed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": [
+        "referenceId",
+        "name",
+        "phone",
+        "email",
+        "projectType",
+        "propertyType",
+        "location",
+        "budget",
+        "preferredDate",
+        "preferredTime",
+        "description",
+        "source",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "Contact Message",
+      "description": "General studio enquiry submitted via the Contact page.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^VS-[0-9]{8}-[A-Z0-9]{4,8}$",
+          "description": "Unique human-readable message reference code."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Sender full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Sender email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^(\\+91)?[6-9][0-9]{9}$",
+          "description": "Normalized Indian phone number."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Subject of the enquiry."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Detailed message body."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Page origin."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received"],
+          "description": "Initial message status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": [
+        "referenceId",
+        "name",
+        "email",
+        "phone",
+        "subject",
+        "message",
+        "source",
+        "status",
+        "createdAt"
+      ]
+    },
+    "EnquiryRecord": {
+      "title": "Unified Enquiry Record",
+      "description": "Master enquiry log entry mirroring consultation requests and contact messages.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "pattern": "^VS-[0-9]{8}-[A-Z0-9]{4,8}$"
+        },
+        "enquiryCategory": {
+          "type": "string",
+          "enum": ["consultation", "contact"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 16,
+          "pattern": "^(\\+91)?[6-9][0-9]{9}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "projectType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "propertyType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "budget": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "preferredDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "preferredTime": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "source": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "received"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "referenceId",
+        "enquiryCategory",
+        "name",
+        "phone",
+        "email",
+        "description",
+        "source",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/consultationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ConsultationRequest" },
+      "description": "Write-only consultation requests submitted by prospective clients. Zero public reads."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Write-only general contact messages. Zero public reads."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/EnquiryRecord" },
+      "description": "Unified write-only master enquiry collection for studio intake."
+    }
+  }
+}
